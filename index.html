@@ -60,6 +60,11 @@ pre{margin:0;padding:12px;overflow:auto;max-height:460px;font:12px/1.5 Consolas,
 .txt{white-space:pre-wrap;font-family:inherit;color:var(--txt)}
 .legend{display:flex;gap:14px;font-size:11px;color:var(--mut);padding:6px 12px}.legend i{display:inline-block;width:12px;height:3px;margin-right:5px;vertical-align:middle}
 .empty{padding:30px;text-align:center;color:var(--mut)}
+@media(max-width:700px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:46px minmax(0,1fr)}
+.side{display:none}.top{gap:8px;padding:0 8px}.top .pill{display:none}.logo{font-size:13px;white-space:nowrap}
+main{padding:8px}.hero{height:300px}.hero h1{font-size:18px}.kpis{grid-template-columns:1fr 1fr;gap:8px}
+.kpi b{font-size:16px}.chartwrap{height:330px}.grid{grid-template-columns:1fr}table{font-size:11px}
+th,td{padding:6px 5px}.panel{overflow-x:auto}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
