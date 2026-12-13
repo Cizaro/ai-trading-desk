@@ -70,6 +70,8 @@ th,td{padding:6px 5px}.panel{overflow-x:auto}}
 .itrader{font-size:13px;color:var(--amber);margin-bottom:6px}.irow{font-size:12.5px;margin:4px 0;line-height:1.4}
 .irow span{display:inline-block;min-width:74px;color:var(--mut)}.mut{color:var(--mut)}
 @media(max-width:700px){.ideas{grid-template-columns:1fr}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:6px;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
@@ -78,6 +80,7 @@ th,td{padding:6px 5px}.panel{overflow-x:auto}}
   <nav class="side">
     <a href="#/" title="Desk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg></a>
     <a href="#/board" title="Leaderboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 20V10M12 20V4M18 20v-7"/></svg></a>
+    <a href="#/live" title="Live demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg></a>
     <a href="#/ideas" title="Trader ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></a>
     <a href="#/rules" title="How it is judged"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></a>
   </nav>
@@ -89,7 +92,8 @@ th,td{padding:6px 5px}.panel{overflow-x:auto}}
   </header>
   <main id="view"></main>
 </div>
-<script src="data.js?v=1797177383"></script>
-<script type="module" src="app.js?v=1797177383"></script>
+<script src="data.js?v=1797177657"></script>
+<script src="live.js?v=1797177657"></script>
+<script type="module" src="app.js?v=1797177657"></script>
 </body>
 </html>

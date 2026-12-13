@@ -99,7 +99,7 @@ function candleChart(cv, info, candles, trades, color) {
 function tabs(active) {
   $("#tabs").innerHTML = `<a href="#/" class="${active === "home" ? "on" : ""}">Desk</a>` +
     ranked().map((w) => `<a href="#/w/${w.id}" class="${active === w.id ? "on" : ""}">${avatar(w, 18)}${esc(w.name)}</a>`).join("") +
-    `<a href="#/ideas" class="${active === "ideas" ? "on" : ""}">💡 Ideas</a>`;
+    `<a href="#/live" class="${active === "live" ? "on" : ""}">🔴 Live</a><a href="#/ideas" class="${active === "ideas" ? "on" : ""}">💡 Ideas</a>`;
   $("#upd").textContent = "Updated " + (D.updated || "–");
 }
 function kpis() {
@@ -205,11 +205,35 @@ function ideasPage() {
   <p class="mut">Helpers propose methods from well-known traders as ADD-ONS for the leaders' weak spots. The leader decides; the backtest has the final word.</p>
   ${ideaCards(I)}`;
 }
+function livePage() {
+  tabs("live"); const L = window.LIVE;
+  if (!L) { $("#view").innerHTML = `<h2>Live demo</h2><div class="panel empty" style="padding:14px">The live demo trader has not reported yet. It starts when the market opens.</div>`; return; }
+  const card = (id, t) => {
+    const w = wr(id), tr = t.trades || [], R = tr.reduce((a, x) => a + (x.r || 0), 0), usd = tr.reduce((a, x) => a + (x.usd || 0), 0);
+    const sh = tr.filter((x) => x.shadow_r != null), shR = sh.reduce((a, x) => a + x.shadow_r, 0);
+    const wins = tr.filter((x) => (x.r || 0) > 0).length;
+    return `<div class="panel" style="padding:12px;margin-bottom:12px"><div class="ihead">${avatar(w, 28)}<b style="font-size:16px">${esc(t.name)}</b>
+    <span class="mut">${esc(t.file)} · ${esc(t.sha1)}</span><span class="badge ${t.open.length ? "amber" : t.pending.length ? "grey" : "green"}">${t.open.length ? "IN A TRADE" : t.pending.length ? t.pending.length + " LIMIT(S) WAITING" : "WATCHING"}</span></div>
+    <div class="kpis"><div class="panel kpi"><b>${tr.length}</b><span>closed trades (need ~100 to judge)</span></div>
+    <div class="panel kpi"><b class="${cls(R)}">${fmtR(R)}</b><span>total R live · win ${tr.length ? Math.round(100 * wins / tr.length) : 0}%</span></div>
+    <div class="panel kpi"><b class="${cls(usd)}">$${usd.toFixed(2)}</b><span>at 0.01 lot</span></div>
+    <div class="panel kpi"><b class="${cls(shR)}">${fmtR(shR)}</b><span>backtest of the same signals</span></div></div>
+    ${t.open.map((o) => `<div class="irow"><span>Open</span>${o.side > 0 ? "BUY" : "SELL"} @ ${o.entry} · SL ${o.sl} · TP ${o.tp} · now <b class="${cls(o.usd)}">$${o.usd}</b></div>`).join("")}
+    ${t.pending.map((o) => `<div class="irow"><span>Limit</span>${o.side > 0 ? "BUY" : "SELL"} @ ${o.price} · SL ${o.sl} · TP ${o.tp} · until ${esc((o.expiry || "").slice(11, 16))} UTC</div>`).join("")}
+    <table style="margin-top:8px"><tr><th>Closed (UTC)</th><th>Side</th><th>Entry</th><th>Exit</th><th>Live R</th><th>Backtest R</th><th>$</th></tr>
+    ${tr.slice().reverse().slice(0, 30).map((x) => `<tr><td>${esc((x.ts || "").slice(5, 16).replace("T", " "))}</td><td>${x.side > 0 ? "▲ buy" : "▼ sell"}</td><td>${x.entry}</td><td>${x.exit}</td>
+      <td class="${cls(x.r)}">${fmtR(x.r)}</td><td class="${cls(x.shadow_r)}">${x.shadow_r == null ? "–" : fmtR(x.shadow_r)}</td><td class="${cls(x.usd)}">${x.usd}</td></tr>`).join("") || `<tr><td colspan=7 class="empty">no closed trades yet</td></tr>`}</table></div>`;
+  };
+  $("#view").innerHTML = `<h2><span class="dot"></span>Live demo · forward test</h2>
+  <p class="mut">The two leaders trade the lab DEMO account with their frozen strategies, the exact code that was backtested. "Backtest R" replays the same signal through the backtester, so the gap shows real-world slippage and spread. Gold now: ${Object.values(L.traders)[0]?.price ?? "–"} · updated ${esc(L.updated)}</p>
+  ${Object.entries(L.traders).map(([id, t]) => card(id, t)).join("")}`;
+}
 function route() {
   window.onresize = null; const h = location.hash || "#/";
   if (h.startsWith("#/w/")) return writerPage(h.slice(4));
   if (h === "#/board") { tabs("board"); $("#view").innerHTML = `<h2>Leaderboard · unseen data</h2>${board()}`; return; }
   if (h === "#/ideas") return ideasPage();
+  if (h === "#/live") return livePage();
   if (h === "#/rules") { tabs("rules"); $("#view").innerHTML = `<h2>How it is judged</h2>${RULES}`; return; }
   home();
 }
