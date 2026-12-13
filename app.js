@@ -226,7 +226,17 @@ function livePage() {
   };
   $("#view").innerHTML = `<h2><span class="dot"></span>Live demo · forward test</h2>
   <p class="mut">The two leaders trade the lab DEMO account with their frozen strategies, the exact code that was backtested. "Backtest R" replays the same signal through the backtester, so the gap shows real-world slippage and spread. Gold now: ${Object.values(L.traders)[0]?.price ?? "–"} · updated ${esc(L.updated)}</p>
+  ${compare(L)}
   ${Object.entries(L.traders).map(([id, t]) => card(id, t)).join("")}`;
+}
+function compare(L) {
+  const stat = (rs) => { const n = rs.length, R = rs.reduce((a, x) => a + (x || 0), 0), w = rs.filter((x) => x > 0).length;
+    return { n, R, avg: n ? R / n : null, win: n ? Math.round(100 * w / n) : null }; };
+  const rows = Object.entries(L.traders).map(([id, t]) => [avatar(wr(id), 20) + " " + esc(t.name), "lab demo", stat((t.trades || []).map((x) => x.r))]);
+  rows.push([`<span class="badge" style="background:#d97757;margin:0">Claude bot</span>`, "real account · its own call tracker (read-only)", stat((L.claude_bot || []).map((x) => x.r))]);
+  return `<h2>Same weeks, side by side (from 14 Dec)</h2><div class="panel"><table><tr><th>Who</th><th>Where</th><th>Trades</th><th>Avg R / trade</th><th>Total R</th><th>Win %</th></tr>
+  ${rows.map(([n, w, s]) => `<tr><td>${n}</td><td class="mut">${w}</td><td>${s.n}</td><td class="${cls(s.avg)}">${s.avg == null ? "–" : fmtR(s.avg)}</td><td class="${cls(s.R)}">${fmtR(s.R)}</td><td>${s.win ?? "–"}${s.win == null ? "" : "%"}</td></tr>`).join("")}</table>
+  <p class="mut" style="margin:8px 0 0">R = result in units of the trade's own risk, so different lot sizes compare fairly. Too few trades means nothing yet; judge at ~100 each. The Claude bot number comes from its own tracker file, not account fills (no hand-closes).</p></div>`;
 }
 function route() {
   window.onresize = null; const h = location.hash || "#/";
