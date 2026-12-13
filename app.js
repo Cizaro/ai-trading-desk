@@ -98,7 +98,8 @@ function candleChart(cv, info, candles, trades, color) {
 /* ---------- screens ---------- */
 function tabs(active) {
   $("#tabs").innerHTML = `<a href="#/" class="${active === "home" ? "on" : ""}">Desk</a>` +
-    ranked().map((w) => `<a href="#/w/${w.id}" class="${active === w.id ? "on" : ""}">${avatar(w, 18)}${esc(w.name)}</a>`).join("");
+    ranked().map((w) => `<a href="#/w/${w.id}" class="${active === w.id ? "on" : ""}">${avatar(w, 18)}${esc(w.name)}</a>`).join("") +
+    `<a href="#/ideas" class="${active === "ideas" ? "on" : ""}">💡 Ideas</a>`;
   $("#upd").textContent = "Updated " + (D.updated || "–");
 }
 function kpis() {
@@ -158,6 +159,8 @@ function writerPage(id) {
   <div class="legend"><span><i style="background:${w.color}"></i>${esc(w.name)}</span><span><i style="background:#787b86"></i>trend-only</span></div></div></div></div>
   <h2>Revision rounds (design months)</h2><div class="panel"><table><tr><th>Round</th><th>Trades</th><th>avg R</th><th>t</th><th>PF</th><th>Win %</th><th>Max DD R</th></tr>
   ${w.rounds.map((r) => `<tr><td>R${r.round}${r.round === w.best_round ? " 🔒" : ""}</td><td>${r.n ?? 0}</td><td class="${cls(r.avgR)}">${fmtR(r.avgR)}</td><td>${r.t ?? "–"}</td><td>${r.PF ?? "–"}</td><td>${r["win%"] ?? "–"}</td><td>${r.maxDD_R ?? "–"}</td></tr>`).join("") || `<tr><td colspan=7 class="empty">no rounds yet</td></tr>`}</table></div>
+  ${(D.ideas || []).some((i) => i.target === w.id) ? `<h2>Trader ideas from helpers</h2>${ideaCards((D.ideas || []).filter((i) => i.target === w.id))}` : ""}
+  ${(D.reviews || {})[w.id] && D.reviews[w.id].length ? `<h2>Code reviews by helpers</h2>${reviewList(w.id)}` : ""}
   <div class="two"><div><h2>In its own words</h2><div class="panel"><pre class="txt">${esc(w.idea) || "–"}</pre></div></div>
   <div><h2>The EA logic (Python)</h2><div class="panel"><pre><code>${esc(w.code) || "–"}</code></pre></div></div></div>`;
   const redraw = candleChart($("#cc"), $("#ohlc"), D.candles_h1, w.trades, w.color);
@@ -165,10 +168,48 @@ function writerPage(id) {
     equity($("#e2"), [{ pts: D.baseline.curve_check || [], color: "#787b86", dash: 1 }, { pts: w.curve_check, color: w.color }]); };
   eqs(); window.onresize = () => { redraw(); eqs(); };
 }
+function wr(id) { return D.writers.find((w) => w.id === id) || { id, name: id, color: "#787b86" }; }
+function ideaOutcome(i) {
+  if (i.decision === "adopt") return i.accepted ? `<span class="badge green">ADDED · champion improved</span>`
+    : `<span class="badge red">adopted · failed the test</span>`;
+  if (i.decision === "reject") return `<span class="badge grey">leader rejected</span>`;
+  return `<span class="badge grey">no answer</span>`;
+}
+function ideaCards(list) {
+  if (!list.length) return `<div class="panel empty" style="padding:14px">No trader ideas yet - the helper round runs after the current learning run.</div>`;
+  return `<div class="ideas">${list.slice().reverse().map((i) => { const h = wr(i.helper), t = wr(i.target); return `
+  <div class="panel idea"><div class="ihead">${avatar(h, 20)}<b>${esc(h.name)}</b><span class="mut">→ for</span>${avatar(t, 20)}<b>${esc(t.name)}</b>${ideaOutcome(i)}</div>
+  <div class="itrader">📖 ${esc(i.trader || "unknown")} · <i>${esc(i.method || "")}</i></div>
+  <div class="irow"><span>What</span>${esc(i.change || "–")}</div>
+  <div class="irow"><span>Where</span>${esc(i.where || "–")}</div>
+  <div class="irow"><span>Why</span>${esc(i.why || "–")}</div>
+  <div class="irow"><span>${esc(t.name)} said</span>${esc(i.decision_why || "–")}</div>
+  ${i.decision === "adopt" ? `<div class="irow"><span>Test</span>design weaker half ${i.start ?? "–"} → ${i.end ?? "–"}${i.accepted && i.unseen != null ? ` · unseen ${fmtR(i.unseen)}` : ""}</div>` : ""}
+  </div>`; }).join("")}</div>`;
+}
+function reviewList(id) {
+  const rs = (D.reviews || {})[id] || [];
+  if (!rs.length) return `<div class="panel empty" style="padding:14px">No code reviews yet.</div>`;
+  return `<div class="panel"><table><tr><th>Reviewer</th><th>Severity</th><th>Type</th><th>Where</th><th>Why</th></tr>${rs.flatMap((r) =>
+    (r.issues.length ? r.issues : [{ severity: "none", type: "-", where: "-", why: "no issues found" }]).map((x) => `<tr><td>${avatar(wr(r.by), 18)} ${esc(wr(r.by).name)}</td>
+    <td class="${x.severity === "high" ? "neg" : ""}">${esc(x.severity)}</td><td>${esc(x.type)}</td><td><code>${esc(x.where)}</code></td><td>${esc(x.why)}</td></tr>`)).join("")}</table></div>`;
+}
+function ideasPage() {
+  tabs("ideas"); const I = D.ideas || [];
+  const n = (f) => I.filter(f).length;
+  $("#view").innerHTML = `<h2>Trader ideas · helpers serving the leaders</h2>
+  <div class="kpis"><div class="panel kpi"><b>${I.length}</b><span>ideas proposed</span></div>
+  <div class="panel kpi"><b>${n((i) => i.decision === "adopt")}</b><span>adopted by the leader</span></div>
+  <div class="panel kpi"><b class="pos">${n((i) => i.accepted)}</b><span>added - passed the test</span></div>
+  <div class="panel kpi"><b>${n((i) => i.decision === "reject")}</b><span>rejected by the leader</span></div></div>
+  <p class="mut">Helpers propose methods from well-known traders as ADD-ONS for the leaders' weak spots. The leader decides; the backtest has the final word.</p>
+  ${ideaCards(I)}`;
+}
 function route() {
   window.onresize = null; const h = location.hash || "#/";
   if (h.startsWith("#/w/")) return writerPage(h.slice(4));
   if (h === "#/board") { tabs("board"); $("#view").innerHTML = `<h2>Leaderboard · unseen data</h2>${board()}`; return; }
+  if (h === "#/ideas") return ideasPage();
   if (h === "#/rules") { tabs("rules"); $("#view").innerHTML = `<h2>How it is judged</h2>${RULES}`; return; }
   home();
 }
